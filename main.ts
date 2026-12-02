@@ -34,23 +34,7 @@ if(s[i]=='"'){i++;let t='';while(i<s.length){if(s[i]=='"'){if(s[i+1]=='"'){t+='"
 let m=s.slice(i).match(/^\d+(\.\d*)?/);if(m){i+=m[0].length;return{s:m[0],r:0}}
 m=s.slice(i).match(/^\$?[A-Za-z]\$?\d+/);if(m){i+=m[0].length;let a=nrm(m[0]);if(a==z)y=1;sk();if(s[i]==':'){i++;sk();let m2=s.slice(i).match(/^\$?[A-Za-z]\$?\d+/);i+=m2[0].length;let b=nrm(m2[0]);return{s:rng(a,b),r:2,w:Math.abs(b.charCodeAt(0)-a.charCodeAt(0))+1,h:Math.abs(b.slice(1)-a.slice(1))+1}}return{s:'g("'+a+'")',r:1,w:1,h:1}}
 m=s.slice(i).match(/^[A-Za-z]+/);if(m){i+=m[0].length;let w=m[0].toUpperCase();if(w=='TRUE')return{s:'true',r:0};if(w=='FALSE')return{s:'false',r:0};sk();if(s[i]=='('){i++;let a=[];sk();if(s[i]!=')'){a.push(pC());sk();while(s[i]==','){i++;a.push(pC());sk()}}if(s[i]==')')i++;
-if(w=='IF'){if(a.length<2||a.length>3)return{s:'E("#VALUE!")',r:0};return{s:'(L('+a[0].s+')?'+a[1].s+':'+(a[2]?a[2].s:'false')+')',r:0}}
-if(w=='SUM')return{s:'S('+a.map(x=>x.r==1?'['+x.s+']':x.s).join(',')+')',r:0};
-if(w=='AVERAGE')return{s:'V('+a.map(x=>x.r==1?'['+x.s+']':x.s).join(',')+')',r:0};
-if(w=='MIN')return{s:'I('+a.map(x=>x.r==1?'['+x.s+']':x.s).join(',')+')',r:0};
-if(w=='MAX')return{s:'A('+a.map(x=>x.r==1?'['+x.s+']':x.s).join(',')+')',r:0};
-if(w=='COUNT')return{s:'C('+a.map(x=>x.r==2?x.s.replace(/g\("/g,'()=>g("'):x.r?'[()=>'+x.s+']':'()=>'+x.s).join(',')+')',r:0};
-if(w=='CONCAT')return{s:'J('+a.map(x=>x.r==1?'['+x.s+']':x.s).join(',')+')',r:0};
-if(w=='LEFT'){if(a.length<1||a.length>2)return{s:'E("#VALUE!")',r:0};return{s:'H('+a[0].s+(a[1]?','+a[1].s:'')+')',r:0}}
-if(w=='RIGHT'){if(a.length<1||a.length>2)return{s:'E("#VALUE!")',r:0};return{s:'Q('+a[0].s+(a[1]?','+a[1].s:'')+')',r:0}}
-if(w=='LEN'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'U('+a[0].s+')',r:0}}
-if(w=='DATE'){if(a.length!=3)return{s:'E("#VALUE!")',r:0};return{s:'O('+a[0].s+','+a[1].s+','+a[2].s+')',r:0}}
-if(w=='YEAR'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'R('+a[0].s+').getUTCFullYear()',r:0}}
-if(w=='MONTH'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'R('+a[0].s+').getUTCMonth()+1',r:0}}
-if(w=='DAY'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'R('+a[0].s+').getUTCDate()',r:0}}
-if(w=='VLOOKUP'){if(a.length<3||a.length>4)return{s:'E("#VALUE!")',r:0};return{s:'K(()=>'+(a[0].r==2?'E("#VALUE!")':'('+a[0].s+')')+','+th(a[1])+','+(a[1].w||1)+',()=>('+a[2].s+'),()=>('+(a[3]?a[3].s:'true')+'))',r:0}}
-if(w=='INDEX'){if(a.length<2||a.length>3)return{s:'E("#VALUE!")',r:0};return{s:'X('+th(a[0])+','+(a[0].w||1)+','+(a[0].h||1)+',()=>('+a[1].s+')'+(a[2]?',()=>('+a[2].s+')':'')+')',r:0}}
-if(w=='MATCH'){if(a.length<2||a.length>3)return{s:'E("#VALUE!")',r:0};return{s:'B(()=>'+(a[0].r==2?'E("#VALUE!")':'('+a[0].s+')')+','+th(a[1])+','+(a[1].w||1)+','+(a[1].h||1)+',()=>('+(a[2]?a[2].s:'1')+'))',r:0}}
+let u=x=>x.r==1?'['+x.s+']':x.s,v=x=>x.r==2?x.s.replace(/g\("/g,'()=>g("'):x.r?'[()=>'+x.s+']':'()=>'+x.s,k={IF:a=>a.length<2||a.length>3?'E("#VALUE!")':'(L('+a[0].s+')?'+a[1].s+':'+(a[2]?a[2].s:'false')+')',SUM:a=>'S('+a.map(u).join(',')+')',AVERAGE:a=>'V('+a.map(u).join(',')+')',MIN:a=>'I('+a.map(u).join(',')+')',MAX:a=>'A('+a.map(u).join(',')+')',COUNT:a=>'C('+a.map(v).join(',')+')',CONCAT:a=>'J('+a.map(u).join(',')+')',LEFT:a=>a.length<1||a.length>2?'E("#VALUE!")':'H('+a[0].s+(a[1]?','+a[1].s:'')+')',RIGHT:a=>a.length<1||a.length>2?'E("#VALUE!")':'Q('+a[0].s+(a[1]?','+a[1].s:'')+')',LEN:a=>a.length!=1?'E("#VALUE!")':'U('+a[0].s+')',DATE:a=>a.length!=3?'E("#VALUE!")':'O('+a[0].s+','+a[1].s+','+a[2].s+')',YEAR:a=>a.length!=1?'E("#VALUE!")':'R('+a[0].s+').getUTCFullYear()',MONTH:a=>a.length!=1?'E("#VALUE!")':'R('+a[0].s+').getUTCMonth()+1',DAY:a=>a.length!=1?'E("#VALUE!")':'R('+a[0].s+').getUTCDate()',VLOOKUP:a=>a.length<3||a.length>4?'E("#VALUE!")':'K(()=>'+(a[0].r==2?'E("#VALUE!")':'('+a[0].s+')')+','+th(a[1])+','+(a[1].w||1)+',()=>('+a[2].s+'),()=>('+(a[3]?a[3].s:'true')+'))',INDEX:a=>a.length<2||a.length>3?'E("#VALUE!")':'X('+th(a[0])+','+(a[0].w||1)+','+(a[0].h||1)+',()=>('+a[1].s+')'+(a[2]?',()=>('+a[2].s+')':'')+')',MATCH:a=>a.length<2||a.length>3?'E("#VALUE!")':'B(()=>'+(a[0].r==2?'E("#VALUE!")':'('+a[0].s+')')+','+th(a[1])+','+(a[1].w||1)+','+(a[1].h||1)+',()=>('+(a[2]?a[2].s:'1')+'))'};let d=k[w];return{s:d?d(a):'E("#NAME?")',r:0}
 return{s:'E("#NAME?")',r:0}}return{s:'E("#NAME?")',r:0}}
 return{s:'E("#VALUE!")',r:0}}
 function pF(){let p=pR();sk();while(s[i]=='%'){i++;p={s:'(N('+p.s+')/100)',r:0};sk()}return p}
