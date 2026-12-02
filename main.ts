@@ -39,18 +39,17 @@ let u=x=>x.r==1?'['+x.s+']':x.s,v=x=>x.r==2?x.s.replace(/g\("/g,'()=>g("'):x.r?'
 return{s:'E("#NAME?")',r:0}}return{s:'E("#NAME?")',r:0}}
 return{s:'E("#VALUE!")',r:0}}
 function pC(n){n=n||0;let l;if(n==6){l=pR();sk();while(s[i]=='%'){i++;l={s:'(N('+l.s+')/100)',r:0};sk()}return l}if(n==5){sk();if(s[i]=='-'){i++;let o=pC(6);return{s:'G('+o.s+')',r:0}}if(s[i]=='+'){i++;return pC(6)}return pC(6)}l=pC(n+1);sk();if(n==4)while(s[i]=='^'){i++;let r=pC(5);l={s:'W('+l.s+','+r.s+')',r:0};sk()}else if(n==3)while(s[i]=='*'||s[i]=='/'){let o=s[i++];let r=pC(4);l={s:o=='*'?('F(N('+l.s+')*N('+r.s+'))'):('D('+l.s+','+r.s+')'),r:0};sk()}else if(n==2)while(s[i]=='+'||s[i]=='-'){let o=s[i++];let r=pC(3);l={s:o=='+'?('F(N('+l.s+')+N('+r.s+'))'):('F(N('+l.s+')-N('+r.s+'))'),r:0};sk()}else if(n==1)while(s[i]=='&'){i++;let r=pC(2);l={s:'(T('+l.s+')+T('+r.s+'))',r:0};sk()}else for(;;){let o=null;for(let q of['<>','<=','>=','=','<','>'])if(s.startsWith(q,i)){o=q;break}if(!o)break;i+=o.length;let r=pC(1);l={s:"P("+l.s+","+r.s+",'"+o+"')",r:0};sk()}return l}
-const comp=f=>{if(!f.trim())return()=>E('#VALUE!');s=f;i=0;y=0;let c=pC().s;return y?()=>E('#CIRC!'):new Function('g','N','T','L','F','D','W','G','P','S','V','I','A','C','J','H','Q','U','Y','K','X','B','O','R','E','return('+c+')')};
+const comp=f=>{if(!f.trim())return()=>E('#VALUE!');s=f;i=0;y=0;let c=pC().s;return y?()=>E('#CIRC!'):new Function('g,N,T,L,F,D,W,G,P,S,V,I,A,C,J,H,Q,U,Y,K,X,B,O,R,E','return('+c+')')};
 const inp=process.env.MAKEFUN_INPUT_DIR||'/input',out=process.env.MAKEFUN_OUTPUT_DIR||'/output';
-const fmt=v=>v===undefined?'0':typeof v=='number'?String(v===0?0:v):typeof v=='string'?JSON.stringify(v):v?'TRUE':'FALSE';
+const fmt=v=>v===undefined?'0':typeof v=='number'?''+(v||0):typeof v=='string'?JSON.stringify(v):v?'TRUE':'FALSE';
 for(let id of fs.readdirSync(inp).sort()){
-let cells=new Map(),fns=new Map(),mv=new Map(),me=new Map(),busy=new Set(),ord=[];
+let cells={},fns={},mv={},me={},busy={},ord=[],_=(r,v)=>cells[r]={t:'v',v};
 for(let ln of fs.readFileSync(inp+'/'+id+'/workbook.txt','utf8').split('\n')){if(!ln)continue;let t=ln.indexOf('\t'),ref=ln.slice(0,t),ct=ln.slice(t+1);
-if(ct[0]=='='){cells.set(ref,{t:'f'});ord.push(ref);z=ref;fns.set(ref,comp(ct.slice(1)))}
-else if(ct[0]=="'")cells.set(ref,{t:'v',v:ct.slice(1)});
-else if(ct=='TRUE')cells.set(ref,{t:'v',v:true});
-else if(ct=='FALSE')cells.set(ref,{t:'v',v:false});
-else if(/^-?\d+(\.\d*)?$/.test(ct))cells.set(ref,{t:'v',v:Number(ct)});
-else cells.set(ref,{t:'v',v:ct})}
-function g(ref){if(me.has(ref))E(me.get(ref));if(mv.has(ref))return mv.get(ref);let c=cells.get(ref);if(!c)return undefined;if(c.t!='f')return c.v;if(busy.has(ref))E('#CIRC!');busy.add(ref);try{let v=fns.get(ref)(g,N,T,L,F,D,W,G,P,S,V,I,A,C,J,H,Q,U,Y,K,X,B,O,R,E);mv.set(ref,v);return v}catch(e){let k=typeof e=='string'?e:'#VALUE!';me.set(ref,k);E(k)}finally{busy.delete(ref)}}
+if(ct[0]=='='){cells[ref]={t:'f'};ord.push(ref);z=ref;fns[ref]=comp(ct.slice(1))}
+else if(ct[0]=="'")_(ref,ct.slice(1));
+else if(ct=='TRUE'||ct=='FALSE')_(ref,ct=='TRUE');
+else if(/^-?\d+(\.\d*)?$/.test(ct))_(ref,Number(ct));
+else _(ref,ct)}
+function g(ref){if(me[ref])E(me[ref]);if(ref in mv)return mv[ref];let c=cells[ref];if(!c)return undefined;if(c.t!='f')return c.v;if(busy[ref])E('#CIRC!');busy[ref]=1;try{let v=fns[ref](g,N,T,L,F,D,W,G,P,S,V,I,A,C,J,H,Q,U,Y,K,X,B,O,R,E);mv[ref]=v;return v}catch(e){let k=typeof e=='string'?e:'#VALUE!';me[ref]=k;E(k)}finally{delete busy[ref]}}
 let lines=[];for(let ref of ord){try{lines.push(ref+'\t'+fmt(g(ref)))}catch(e){lines.push(ref+'\t'+(typeof e=='string'?e:'#VALUE!'))}}
 fs.mkdirSync(out+'/'+id,{recursive:true});fs.writeFileSync(out+'/'+id+'/values.txt',lines.length?lines.join('\n')+'\n':'')}
