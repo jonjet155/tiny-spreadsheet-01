@@ -18,6 +18,8 @@ const J=(...a)=>{let s='';for(let x of a){if(Array.isArray(x))for(let v of x)s+=
 const H=(t,n)=>{t=T(t);n=n===undefined?1:N(n);if(n<0)E('#VALUE!');return t.slice(0,n)};
 const Q=(t,n)=>{t=T(t);n=n===undefined?1:N(n);if(n<0)E('#VALUE!');return n?t.slice(-n):''};
 const U=t=>T(t).length;
+const O=(y,m,d)=>{y=Math.trunc(N(y));if(y<1900||y>9999)E('#NUM!');let t=y*12+Math.trunc(N(m))-1,Y=Math.floor(t/12),q=new Date(0);q.setUTCFullYear(Y,t-Y*12,Math.trunc(N(d)));let s=(q-Date.UTC(1899,11,30))/864e5;if(!(s>=61)||s>2958465)E('#NUM!');return s};
+const R=s=>{s=Math.floor(N(s));if(!(s>=61)||s>2958465)E('#NUM!');return new Date(Date.UTC(1899,11,30)+s*864e5)};
 const Y=(v,b,t,s)=>{let r=-1;for(let k=0;k<b.length;k+=s){let c;try{c=b[k]()}catch(e){continue}if(c===undefined||typeof c!==typeof v)continue;let m=M(c,v);if(!t){if(!m)return k/s;continue}if(t>0?m>0:m<0)break;r=k/s}return r};
 const K=(f,b,w,c,p)=>{let v=f();if(v===undefined)E('#N/A');if(Array.isArray(v))E('#VALUE!');if(!b)E('#VALUE!');c=Math.trunc(N(c()));p=L(p());if(c<1)E('#VALUE!');if(c>w)E('#REF!');let r=Y(v,b,p?1:0,w);if(r<0)E('#N/A');return b[r*w+c-1]()};
 const X=(b,w,h,r,c)=>{if(!b)E('#VALUE!');if(c===undefined){if(h==1&&w>1){c=r;r=()=>1}else c=()=>1}r=Math.trunc(N(r()));c=Math.trunc(N(c()));if(r<1||c<1)E('#VALUE!');if(r>h||c>w)E('#REF!');return b[(r-1)*w+c-1]()};
@@ -42,6 +44,10 @@ if(w=='CONCAT')return{s:'J('+a.map(x=>x.r==1?'['+x.s+']':x.s).join(',')+')',r:0}
 if(w=='LEFT'){if(a.length<1||a.length>2)return{s:'E("#VALUE!")',r:0};return{s:'H('+a[0].s+(a[1]?','+a[1].s:'')+')',r:0}}
 if(w=='RIGHT'){if(a.length<1||a.length>2)return{s:'E("#VALUE!")',r:0};return{s:'Q('+a[0].s+(a[1]?','+a[1].s:'')+')',r:0}}
 if(w=='LEN'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'U('+a[0].s+')',r:0}}
+if(w=='DATE'){if(a.length!=3)return{s:'E("#VALUE!")',r:0};return{s:'O('+a[0].s+','+a[1].s+','+a[2].s+')',r:0}}
+if(w=='YEAR'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'R('+a[0].s+').getUTCFullYear()',r:0}}
+if(w=='MONTH'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'R('+a[0].s+').getUTCMonth()+1',r:0}}
+if(w=='DAY'){if(a.length!=1)return{s:'E("#VALUE!")',r:0};return{s:'R('+a[0].s+').getUTCDate()',r:0}}
 if(w=='VLOOKUP'){if(a.length<3||a.length>4)return{s:'E("#VALUE!")',r:0};return{s:'K(()=>'+(a[0].r==2?'E("#VALUE!")':'('+a[0].s+')')+','+th(a[1])+','+(a[1].w||1)+',()=>('+a[2].s+'),()=>('+(a[3]?a[3].s:'true')+'))',r:0}}
 if(w=='INDEX'){if(a.length<2||a.length>3)return{s:'E("#VALUE!")',r:0};return{s:'X('+th(a[0])+','+(a[0].w||1)+','+(a[0].h||1)+',()=>('+a[1].s+')'+(a[2]?',()=>('+a[2].s+')':'')+')',r:0}}
 if(w=='MATCH'){if(a.length<2||a.length>3)return{s:'E("#VALUE!")',r:0};return{s:'B(()=>'+(a[0].r==2?'E("#VALUE!")':'('+a[0].s+')')+','+th(a[1])+','+(a[1].w||1)+','+(a[1].h||1)+',()=>('+(a[2]?a[2].s:'1')+'))',r:0}}
